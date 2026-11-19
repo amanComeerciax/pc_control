@@ -547,6 +547,171 @@
     .challenge-banner strong {
       color: var(--accent-green);
     }
+
+    /* TAM & Clinical Panels */
+    .tam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tam-card {
+      background: #151826;
+      border: 1px solid #22273d;
+      border-radius: 10px;
+      padding: 10px 10px;
+      text-align: center;
+      position: relative;
+    }
+
+    .tam-card .tam-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      letter-spacing: 0.3px;
+    }
+
+    .tam-card .tam-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .tam-card .tam-sub {
+      font-size: 0.6rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .clinical-grade-box {
+      background: #151826;
+      border: 1px solid #22273d;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .grade-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .grade-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .ref-table th {
+      text-align: left;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .ref-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #181c2d;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .ref-normal { color: #64748b; }
+    .ref-actual { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+
+    .session-timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #151826;
+      border: 1px solid #22273d;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .patient-input {
+      background: #151826;
+      border: 1px solid #22273d;
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .patient-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .patient-input::placeholder {
+      color: #475569;
+    }
+
+    .patient-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .interpret-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid #181c2d;
+    }
+
+    .interpret-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .interpret-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      width: 52px;
+      flex-shrink: 0;
+    }
+
+    .interpret-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      flex: 1;
+    }
   </style>
 </head>
 <body>
@@ -649,6 +814,35 @@
 
     <!-- Right: Telemetry & Multi-Finger Matrix -->
     <div class="telemetry-card">
+
+      <!-- Patient Information -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📋 Patient Information</div>
+          <span class="medical-note">Session Log</span>
+        </div>
+        <div class="patient-fields">
+          <input type="text" class="patient-input" id="patientName" placeholder="Patient Name">
+          <input type="text" class="patient-input" id="patientId" placeholder="Patient ID / MRN">
+          <input type="text" class="patient-input" id="patientAge" placeholder="Age / Gender">
+          <input type="text" class="patient-input" id="patientDiagnosis" placeholder="Diagnosis (e.g., Stroke)">
+          <select class="patient-input" id="handSide" style="cursor:pointer;">
+            <option value="right">Right Hand (Affected)</option>
+            <option value="left">Left Hand (Affected)</option>
+          </select>
+          <select class="patient-input" id="sessionType" style="cursor:pointer;">
+            <option value="baseline">Baseline Assessment</option>
+            <option value="followup">Follow-Up Session</option>
+            <option value="discharge">Discharge Evaluation</option>
+          </select>
+        </div>
+        <div class="session-timer-bar">
+          <div>
+            <span style="font-size:0.68rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Session Duration</span>
+          </div>
+          <div class="timer-display" id="sessionTimer">00:00</div>
+        </div>
+      </div>
       
       <!-- Full 5-Finger ROM Matrix Table -->
       <div class="panel">
@@ -671,6 +865,78 @@
             <!-- Dynamically populated rows for Thumb, Index, Middle, Ring, Pinky -->
           </tbody>
         </table>
+      </div>
+
+      <!-- TAM (Total Active Motion) Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📐 TAM — Total Active Motion</div>
+          <span class="medical-note">Gold Standard</span>
+        </div>
+        <div style="font-size:0.68rem; color:#64748b; margin-bottom:6px; line-height:1.4;">
+          TAM = (MCP + PIP + DIP Flexion) − Extension Lag &nbsp;|&nbsp; Normal TAM ≈ 260°
+        </div>
+        <div class="tam-grid" id="tamGrid">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="clinical-grade-box">
+          <div>
+            <div class="grade-label">OVERALL HAND TAM CLASSIFICATION</div>
+            <div style="font-size:0.62rem; color:#475569; margin-top:2px;">Based on Average TAM across all fingers</div>
+          </div>
+          <div class="grade-badge" id="tamGradeBadge" style="background:rgba(100,116,139,0.2); color:#94a3b8;">
+            WAITING
+          </div>
+        </div>
+      </div>
+
+      <!-- Normal ROM Reference Ranges -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 Normal ROM Reference</div>
+          <span class="medical-note">ISOM Standard</span>
+        </div>
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Joint</th>
+              <th>Normal Range</th>
+              <th>Patient Avg</th>
+              <th>% of Normal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#ef4444; font-weight:700;">MCP</td>
+              <td class="ref-normal">0° → 90°</td>
+              <td class="ref-actual" id="refMcpAvg" style="color:var(--accent-cyan);">0°</td>
+              <td class="ref-actual" id="refMcpPct" style="color:var(--accent-green);">0%</td>
+            </tr>
+            <tr>
+              <td style="color:#10b981; font-weight:700;">PIP</td>
+              <td class="ref-normal">0° → 100°</td>
+              <td class="ref-actual" id="refPipAvg" style="color:var(--accent-cyan);">0°</td>
+              <td class="ref-actual" id="refPipPct" style="color:var(--accent-green);">0%</td>
+            </tr>
+            <tr>
+              <td style="color:#06b6d4; font-weight:700;">DIP</td>
+              <td class="ref-normal">0° → 70°</td>
+              <td class="ref-actual" id="refDipAvg" style="color:var(--accent-cyan);">0°</td>
+              <td class="ref-actual" id="refDipPct" style="color:var(--accent-green);">0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Per-Finger Clinical Interpretation -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🩺 Clinical Interpretation</div>
+          <span class="medical-note">Auto-Assessed</span>
+        </div>
+        <div id="interpretationList">
+          <!-- Dynamically populated -->
+        </div>
       </div>
 
       <!-- Rehabilitation Recovery Progress -->
@@ -1537,6 +1803,162 @@
     drawPlaceholder(ctxB, canvasB, "Camera 2 Standby", "Lateral Side View ready");
     populateCameras();
 
+    /* ==========================================================
+       SESSION TIMER
+       ========================================================== */
+    let sessionStartTime = null;
+    let sessionTimerInterval = null;
+
+    function startSessionTimer() {
+      sessionStartTime = Date.now();
+      if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+      sessionTimerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        document.getElementById('sessionTimer').innerText = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopSessionTimer() {
+      if (sessionTimerInterval) clearInterval(sessionTimerInterval);
+    }
+
+    /* ==========================================================
+       TAM (TOTAL ACTIVE MOTION) CALCULATION & CLINICAL PANELS
+       ========================================================== */
+    const NORMAL_ROM = { MCP: 90, PIP: 100, DIP: 70 };
+    const TAM_NORMAL = 260; // MCP(90) + PIP(100) + DIP(70) = 260°
+
+    // Build TAM cards
+    const tamGrid = document.getElementById('tamGrid');
+    tamGrid.innerHTML = FINGERS.map(f => `
+      <div class="tam-card">
+        <div class="tam-label">${f.name}</div>
+        <div class="tam-value" id="tam-${f.name}" style="color:${f.col};">0°</div>
+        <div class="tam-sub" id="tam-pct-${f.name}">0% of normal</div>
+      </div>
+    `).join('');
+
+    // Build Interpretation list
+    const interpretationList = document.getElementById('interpretationList');
+    interpretationList.innerHTML = FINGERS.map(f => `
+      <div class="interpret-row">
+        <div class="interpret-dot" style="background:${f.col};"></div>
+        <div class="interpret-name">${f.name}</div>
+        <div class="interpret-text" id="interp-${f.name}" style="color:#64748b;">Awaiting data...</div>
+      </div>
+    `).join('');
+
+    function updateClinicalPanels() {
+      let totalTam = 0;
+      let fingerCount = 0;
+      let sumMcp = 0, sumPip = 0, sumDip = 0;
+      let countMcp = 0, countPip = 0, countDip = 0;
+
+      for (const f of FINGERS) {
+        const mcpEl = document.getElementById(`${f.name}-mcp`);
+        const pipEl = document.getElementById(`${f.name}-pip`);
+        const dipEl = document.getElementById(`${f.name}-dip`);
+
+        const mcp = parseInt(mcpEl?.innerText) || 0;
+        const pip = parseInt(pipEl?.innerText) || 0;
+        const dip = f.dip ? (parseInt(dipEl?.innerText) || 0) : 0;
+
+        const tam = mcp + pip + dip;
+        const tamNorm = f.dip ? TAM_NORMAL : 190; // Thumb has no DIP: MCP(90)+PIP(100)=190
+        const tamPct = Math.min(100, Math.round((tam / tamNorm) * 100));
+
+        // Update TAM card
+        const tamValEl = document.getElementById(`tam-${f.name}`);
+        const tamPctEl = document.getElementById(`tam-pct-${f.name}`);
+        if (tamValEl) tamValEl.innerText = `${tam}°`;
+        if (tamPctEl) tamPctEl.innerText = `${tamPct}% of normal`;
+
+        totalTam += tam;
+        fingerCount++;
+        sumMcp += mcp; countMcp++;
+        sumPip += pip; countPip++;
+        if (f.dip) { sumDip += dip; countDip++; }
+
+        // Per-finger clinical interpretation
+        const interpEl = document.getElementById(`interp-${f.name}`);
+        if (interpEl) {
+          let text = '';
+          let color = '';
+          if (pip >= 70) {
+            text = 'Functional flexion — Active ROM normal';
+            color = '#10b981';
+          } else if (pip >= 45) {
+            text = 'Moderate movement — Improving recovery';
+            color = '#f59e0b';
+          } else if (pip >= 20) {
+            text = 'Limited flexion — Needs targeted therapy';
+            color = '#f97316';
+          } else if (pip > 5) {
+            text = 'Minimal trace movement detected';
+            color = '#ef4444';
+          } else {
+            text = 'No active flexion — Resting extension';
+            color = '#64748b';
+          }
+          interpEl.innerText = text;
+          interpEl.style.color = color;
+        }
+      }
+
+      // Overall TAM Grade
+      const avgTam = fingerCount ? Math.round(totalTam / fingerCount) : 0;
+      const avgTamPct = Math.round((avgTam / TAM_NORMAL) * 100);
+      const gradeBadge = document.getElementById('tamGradeBadge');
+
+      if (gradeBadge) {
+        let gradeText = 'WAITING';
+        let gradeBg = 'rgba(100,116,139,0.2)';
+        let gradeColor = '#94a3b8';
+
+        if (avgTamPct >= 75) {
+          gradeText = 'EXCELLENT'; gradeBg = 'rgba(16,185,129,0.2)'; gradeColor = '#10b981';
+        } else if (avgTamPct >= 50) {
+          gradeText = 'GOOD'; gradeBg = 'rgba(6,182,212,0.2)'; gradeColor = '#06b6d4';
+        } else if (avgTamPct >= 25) {
+          gradeText = 'FAIR'; gradeBg = 'rgba(245,158,11,0.2)'; gradeColor = '#f59e0b';
+        } else if (avgTamPct > 3) {
+          gradeText = 'POOR'; gradeBg = 'rgba(239,68,68,0.2)'; gradeColor = '#ef4444';
+        }
+
+        gradeBadge.innerText = gradeText;
+        gradeBadge.style.background = gradeBg;
+        gradeBadge.style.color = gradeColor;
+      }
+
+      // Reference ROM comparison
+      const avgMcp = countMcp ? Math.round(sumMcp / countMcp) : 0;
+      const avgPip = countPip ? Math.round(sumPip / countPip) : 0;
+      const avgDip = countDip ? Math.round(sumDip / countDip) : 0;
+
+      const mcpPct = Math.min(100, Math.round((avgMcp / NORMAL_ROM.MCP) * 100));
+      const pipPct = Math.min(100, Math.round((avgPip / NORMAL_ROM.PIP) * 100));
+      const dipPct = Math.min(100, Math.round((avgDip / NORMAL_ROM.DIP) * 100));
+
+      const refMcpAvg = document.getElementById('refMcpAvg');
+      const refPipAvg = document.getElementById('refPipAvg');
+      const refDipAvg = document.getElementById('refDipAvg');
+      const refMcpPctEl = document.getElementById('refMcpPct');
+      const refPipPctEl = document.getElementById('refPipPct');
+      const refDipPctEl = document.getElementById('refDipPct');
+
+      if (refMcpAvg) refMcpAvg.innerText = `${avgMcp}°`;
+      if (refPipAvg) refPipAvg.innerText = `${avgPip}°`;
+      if (refDipAvg) refDipAvg.innerText = `${avgDip}°`;
+      if (refMcpPctEl) { refMcpPctEl.innerText = `${mcpPct}%`; refMcpPctEl.style.color = mcpPct >= 60 ? '#10b981' : mcpPct >= 30 ? '#f59e0b' : '#ef4444'; }
+      if (refPipPctEl) { refPipPctEl.innerText = `${pipPct}%`; refPipPctEl.style.color = pipPct >= 60 ? '#10b981' : pipPct >= 30 ? '#f59e0b' : '#ef4444'; }
+      if (refDipPctEl) { refDipPctEl.innerText = `${dipPct}%`; refDipPctEl.style.color = dipPct >= 60 ? '#10b981' : dipPct >= 30 ? '#f59e0b' : '#ef4444'; }
+    }
+
+    // Call updateClinicalPanels every 500ms when running
+    setInterval(() => { if (isRunning) updateClinicalPanels(); }, 500);
+
     resetSessionBtn.addEventListener('click', () => {
       maxFlexionSeen = 0;
       reps = 0;
@@ -1544,7 +1966,10 @@
       peakFlexion.innerText = "0°";
       repCount.innerText = "0";
       recoveryScore.innerText = "0%";
+      document.getElementById('sessionTimer').innerText = "00:00";
+      sessionStartTime = Date.now();
       for (const k in angleFilters) angleFilters[k].reset();
+      updateClinicalPanels();
     });
 
     // Medical PDF Export
