@@ -909,9 +909,10 @@
         </div>
 
         <div class="rom-legend-strip">
-          <span><strong style="color:#a855f7;">− Extension</strong> (Open / Back)</span>
+          <span><strong style="color:#a855f7;">− Extension</strong></span>
           <span id="liveDirectionBadge" style="font-weight:800; color:#94a3b8;">NEUTRAL 0°</span>
-          <span><strong style="color:#10b981;">+ Flexion</strong> (Bend / Fist)</span>
+          <span id="fusionBadge" style="font-weight:700; color:var(--accent-cyan);">CAM 1 STANDBY</span>
+          <span><strong style="color:#10b981;">+ Flexion</strong></span>
         </div>
 
         <table class="rom-table">
@@ -928,6 +929,26 @@
             <!-- Dynamically populated rows for Thumb, Index, Middle, Ring, Pinky -->
           </tbody>
         </table>
+      </div>
+
+      <!-- Thumb Opposition (Kapandji) & Abduction Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">👍 Thumb Opposition & Abduction</div>
+          <span class="medical-note">Kapandji 0–10</span>
+        </div>
+        <div class="tam-grid">
+          <div class="tam-card">
+            <div class="tam-label">Kapandji Opposition</div>
+            <div class="tam-value" id="thumbKapandjiVal" style="color:#f59e0b;">0 / 10</div>
+            <div class="tam-sub" id="thumbKapandjiStage">Target: None (Peak: 0/10)</div>
+          </div>
+          <div class="tam-card">
+            <div class="tam-label">Thumb Abduction (Spread)</div>
+            <div class="tam-value" id="thumbAbductionVal" style="color:var(--accent-cyan);">0°</div>
+            <div class="tam-sub" id="thumbAbductionPeak">Peak Spread: 0°</div>
+          </div>
+        </div>
       </div>
 
       <!-- TAM (Total Active Motion) Panel -->
@@ -1142,12 +1163,19 @@
     const repCount = document.getElementById('repCount');
     const recoveryScore = document.getElementById('recoveryScore');
     const liveDirectionBadge = document.getElementById('liveDirectionBadge');
+    const fusionBadge = document.getElementById('fusionBadge');
+    const thumbKapandjiVal = document.getElementById('thumbKapandjiVal');
+    const thumbKapandjiStage = document.getElementById('thumbKapandjiStage');
+    const thumbAbductionVal = document.getElementById('thumbAbductionVal');
+    const thumbAbductionPeak = document.getElementById('thumbAbductionPeak');
     const resetSessionBtn = document.getElementById('resetSessionBtn');
     const exportBtn = document.getElementById('exportBtn');
 
     let isRunning = false;
     let maxFlexionSeen = 0;
     let maxExtensionSeen = 0;
+    let peakKapandjiScore = 0;
+    let peakThumbAbduction = 0;
     let reps = 0;
     let isCurrentlyFlexed = false;
     let viewHistory = [];
@@ -1155,6 +1183,8 @@
     let hasHandB = false;
     let latestLandmarksA = null;
     let latestLandmarksB = null;
+    let latestMetricsA = null;
+    let latestMetricsB = null;
     let currentTrackingTarget = 'A';
     let palmSignOverride = null; // Auto-safeguard if handedness flips
 
@@ -1201,12 +1231,13 @@
     }
     initSessionMetricsMaps();
 
-    // Initialize One-Euro Filters for all joints
+    // Initialize One-Euro Filters for all joints + Thumb Abduction
     FINGERS.forEach(f => {
       angleFilters[`${f.name}_mcp`] = new OneEuroFilter();
       angleFilters[`${f.name}_pip`] = new OneEuroFilter();
       if (f.dip) angleFilters[`${f.name}_dip`] = new OneEuroFilter();
     });
+    angleFilters['Thumb_abd'] = new OneEuroFilter();
 
     // Build Table Rows with Bidirectional (Extension − | 0° | + Flexion) Bar
     matrixTableBody.innerHTML = FINGERS.map(f => `
@@ -1563,40 +1594,174 @@
       ctx.stroke();
     }
 
-    // Biometrics & Bidirectional Angle Calculation Engine (Flexion + Extension)
-    function processBiometrics(landmarks, handednessLabel = 'Left') {
-      const now = performance.now();
-      let currentMaxPip = -999;
-      let currentMinPip = 999;
-      const currentFrameRaw = {};
+    // Thumb Abduction & Kapandji Opposition Extractor
+    function extractThumbKinematics(landmarks) {
+      const palmScale = vecMag(vecSub(landmarks[0], landmarks[9]));
+      if (palmScale < 1e-5) {
+        return { abductionDeg: 0, kapandjiScore: 0, kapandjiStage: "None" };
+      }
 
+      // 1. Thumb Radial/Palmar Abduction: angle between Index Metacarpal (0->5) and Thumb ray (1->3)
+      const indexRay = vecNorm(vecSub(landmarks[5], landmarks[0]));
+      const thumbRay = vecNorm(vecSub(landmarks[3], landmarks[1]));
+      const cosAbd = Math.max(-1.0, Math.min(1.0, vecDot(indexRay, thumbRay)));
+      const abductionDeg = Math.max(0, Math.min(90, (Math.acos(cosAbd) * 180) / Math.PI));
+
+      // 2. Kapandji Opposition Scale (0 to 10) normalized by palmScale
+      const tip = landmarks[4];
+      const distNorm = (pt) => vecMag(vecSub(tip, pt)) / palmScale;
+      const touchThresh = 0.27;
+      const ulnarBase = {
+        x: (landmarks[17].x + landmarks[0].x) * 0.5,
+        y: (landmarks[17].y + landmarks[0].y) * 0.5,
+        z: ((landmarks[17].z || 0) + (landmarks[0].z || 0)) * 0.5
+      };
+
+      const stages = [
+        { score: 10, label: "Ulnar Palm Crease", d: distNorm(ulnarBase) },
+        { score: 9,  label: "Pinky MCP Base",    d: distNorm(landmarks[17]) },
+        { score: 8,  label: "Pinky PIP Crease",  d: distNorm(landmarks[18]) },
+        { score: 7,  label: "Pinky DIP Crease",  d: distNorm(landmarks[19]) },
+        { score: 6,  label: "Pinky Tip",         d: distNorm(landmarks[20]) },
+        { score: 5,  label: "Ring Tip",          d: distNorm(landmarks[16]) },
+        { score: 4,  label: "Middle Tip",        d: distNorm(landmarks[12]) },
+        { score: 3,  label: "Index Tip",         d: distNorm(landmarks[8]) },
+        { score: 2,  label: "Index DIP",         d: distNorm(landmarks[7]) },
+        { score: 1,  label: "Index Side",        d: distNorm(landmarks[6]) }
+      ];
+
+      let kapandjiScore = 0;
+      let kapandjiStage = "None";
+      for (const s of stages) {
+        if (s.d <= touchThresh) {
+          kapandjiScore = s.score;
+          kapandjiStage = s.label;
+          break;
+        }
+      }
+
+      return { abductionDeg, kapandjiScore, kapandjiStage };
+    }
+
+    // Extract Raw Biometrics from a Single Camera Frame + Perspective Quality Weight
+    const camFlipOverride = { A: null, B: null };
+    function extractFrameMetrics(landmarks, handednessLabel = 'Left', camKey = 'A') {
+      const rawAngles = {};
       const ulnarDir = vecNorm(vecSub(landmarks[17], landmarks[5]));
-      let palmarDir = getPalmarDirection(landmarks, handednessLabel, palmSignOverride === true);
+      let palmarDir = getPalmarDirection(landmarks, handednessLabel, camFlipOverride[camKey] === true);
 
-      // Safeguard against hardware-mirrored webcams: human 4-finger PIP cannot hyperextend < -45°
-      if (palmSignOverride === null) {
+      // Safeguard against hardware-mirrored cameras
+      if (camFlipOverride[camKey] === null) {
         let pipSum = 0;
         for (let i = 0; i < 4; i++) {
           const f = FINGERS[i];
           pipSum += calculateSignedJointAngle(landmarks[f.pip[0]], landmarks[f.pip[1]], landmarks[f.pip[2]], palmarDir, ulnarDir, false);
         }
         if ((pipSum / 4) < -45) {
-          palmSignOverride = true;
+          camFlipOverride[camKey] = true;
           palmarDir = getPalmarDirection(landmarks, handednessLabel, true);
         }
       }
 
+      let fingerCurlSum = 0;
       for (const f of FINGERS) {
         const isThumb = f.name === "Thumb";
         const rawMcp = calculateSignedJointAngle(landmarks[f.mcp[0]], landmarks[f.mcp[1]], landmarks[f.mcp[2]], palmarDir, ulnarDir, isThumb);
         const rawPip = calculateSignedJointAngle(landmarks[f.pip[0]], landmarks[f.pip[1]], landmarks[f.pip[2]], palmarDir, ulnarDir, isThumb);
         const rawDip = f.dip ? calculateSignedJointAngle(landmarks[f.dip[0]], landmarks[f.dip[1]], landmarks[f.dip[2]], palmarDir, ulnarDir, false) : 0;
 
-        currentFrameRaw[`${f.name}_mcp`] = rawMcp;
-        currentFrameRaw[`${f.name}_pip`] = rawPip;
-        if (f.dip) currentFrameRaw[`${f.name}_dip`] = rawDip;
+        rawAngles[`${f.name}_mcp`] = rawMcp;
+        rawAngles[`${f.name}_pip`] = rawPip;
+        if (f.dip) rawAngles[`${f.name}_dip`] = rawDip;
+        if (!isThumb) fingerCurlSum += rawPip;
+      }
 
-        // One-Euro Adaptive Filter to eliminate micro-jitter
+      // Compute perspective weight: Lateral view gets higher weight during deep flexion
+      const palmWidth = Math.abs(landmarks[5].x - landmarks[17].x);
+      const palmHeight = Math.sqrt(Math.pow(landmarks[9].x - landmarks[0].x, 2) + Math.pow(landmarks[9].y - landmarks[0].y, 2));
+      const aspectRatio = palmHeight > 0 ? palmWidth / palmHeight : 0.4;
+      const isLateralPerspective = aspectRatio < 0.30;
+      const avgCurl = fingerCurlSum / 4;
+      // Lateral profile excels during curl (occlusion avoidance), Frontal excels when flat
+      let qualityWeight = isLateralPerspective ? (avgCurl > 30 ? 0.78 : 0.52) : (avgCurl > 30 ? 0.22 : 0.48);
+
+      const thumb = extractThumbKinematics(landmarks);
+      rawAngles['Thumb_abd'] = thumb.abductionDeg;
+
+      return {
+        timestamp: performance.now(),
+        rawAngles,
+        qualityWeight,
+        isLateralPerspective,
+        kapandjiScore: thumb.kapandjiScore,
+        kapandjiStage: thumb.kapandjiStage
+      };
+    }
+
+    // Fuse Dual-Camera Metrics (Weighted Fusion) & Drive Clinical UI
+    function fuseAndProcessBiometrics() {
+      const now = performance.now();
+      const dualActive = currentMode === "DUAL_CAM" || currentMode === "TRI_VIEW";
+      const validA = latestMetricsA && hasHandA && (now - latestMetricsA.timestamp < 350);
+      const validB = dualActive && latestMetricsB && hasHandB && (now - latestMetricsB.timestamp < 350);
+
+      if (!validA && !validB) return;
+
+      let fusedRaw = {};
+      let wA = 0, wB = 0;
+      let kapScore = 0, kapStage = "None";
+
+      if (validA && validB) {
+        const sumW = latestMetricsA.qualityWeight + latestMetricsB.qualityWeight;
+        wA = sumW > 0 ? latestMetricsA.qualityWeight / sumW : 0.5;
+        wB = 1.0 - wA;
+
+        for (const key in latestMetricsA.rawAngles) {
+          const valA = latestMetricsA.rawAngles[key] || 0;
+          const valB = latestMetricsB.rawAngles[key] ?? valA;
+          fusedRaw[key] = valA * wA + valB * wB;
+        }
+
+        // Take highest Kapandji opposition contact seen clearly by either camera
+        if (latestMetricsB.kapandjiScore >= latestMetricsA.kapandjiScore) {
+          kapScore = latestMetricsB.kapandjiScore;
+          kapStage = latestMetricsB.kapandjiStage;
+        } else {
+          kapScore = latestMetricsA.kapandjiScore;
+          kapStage = latestMetricsA.kapandjiStage;
+        }
+
+        if (fusionBadge) {
+          fusionBadge.innerText = `FUSION: C1 ${Math.round(wA * 100)}% + C2 ${Math.round(wB * 100)}%`;
+          fusionBadge.style.color = "#10b981";
+        }
+      } else if (validA) {
+        fusedRaw = { ...latestMetricsA.rawAngles };
+        kapScore = latestMetricsA.kapandjiScore;
+        kapStage = latestMetricsA.kapandjiStage;
+        if (fusionBadge) {
+          fusionBadge.innerText = "CAM 1 ACTIVE";
+          fusionBadge.style.color = "var(--accent-cyan)";
+        }
+      } else {
+        fusedRaw = { ...latestMetricsB.rawAngles };
+        kapScore = latestMetricsB.kapandjiScore;
+        kapStage = latestMetricsB.kapandjiStage;
+        if (fusionBadge) {
+          fusionBadge.innerText = "CAM 2 FAILOVER";
+          fusionBadge.style.color = "var(--accent-gold)";
+        }
+      }
+
+      let currentMaxPip = -999;
+      let currentMinPip = 999;
+
+      for (const f of FINGERS) {
+        const rawMcp = fusedRaw[`${f.name}_mcp`] || 0;
+        const rawPip = fusedRaw[`${f.name}_pip`] || 0;
+        const rawDip = f.dip ? (fusedRaw[`${f.name}_dip`] || 0) : 0;
+
+        // One-Euro Adaptive Filter on fused values
         const smoothMcp = angleFilters[`${f.name}_mcp`].filter(rawMcp, now);
         const smoothPip = angleFilters[`${f.name}_pip`].filter(rawPip, now);
         const smoothDip = f.dip ? angleFilters[`${f.name}_dip`].filter(rawDip, now) : 0;
@@ -1652,7 +1817,6 @@
           dipEl.style.color = finalDip < -3 ? "#a855f7" : f.col;
         }
 
-        // Bidirectional Bar: Left 0..35% = Extension (-45° to 0°), Right 35..100% = Flexion (0° to +90°)
         if (barFlexEl && barExtEl) {
           if (finalPip >= 0) {
             const flexWidth = Math.min(65, (finalPip / 90) * 65);
@@ -1671,6 +1835,16 @@
         }
       }
 
+      // Thumb Specialized Kinematics Update (Kapandji + Abduction)
+      const smoothAbd = Math.round(angleFilters['Thumb_abd'].filter(fusedRaw['Thumb_abd'] || 0, now));
+      if (kapScore > peakKapandjiScore) peakKapandjiScore = kapScore;
+      if (smoothAbd > peakThumbAbduction) peakThumbAbduction = smoothAbd;
+
+      if (thumbKapandjiVal) thumbKapandjiVal.innerText = `${kapScore} / 10`;
+      if (thumbKapandjiStage) thumbKapandjiStage.innerText = `Target: ${kapStage} (Peak: ${peakKapandjiScore}/10)`;
+      if (thumbAbductionVal) thumbAbductionVal.innerText = `${smoothAbd}°`;
+      if (thumbAbductionPeak) thumbAbductionPeak.innerText = `Peak Spread: ${peakThumbAbduction}°`;
+
       // Live Direction Badge Indicator
       if (liveDirectionBadge) {
         if (currentMaxPip > 8) {
@@ -1687,19 +1861,21 @@
 
       // Calibration Gathering Routine
       if (isCalibrating) {
-        calibrationSamples.push(currentFrameRaw);
+        calibrationSamples.push(fusedRaw);
         const remaining = Math.max(0, 3 - Math.floor(calibrationSamples.length / 20));
         calibrationText.innerText = `Hold hand relaxed... Calibrating 0° (${remaining}s)`;
 
         if (calibrationSamples.length >= 60) {
           calibrationOffsets = {};
-          for (const key in currentFrameRaw) {
+          for (const key in fusedRaw) {
+            if (key === 'Thumb_abd') continue; // Preserve absolute abduction spread
             const sum = calibrationSamples.reduce((acc, curr) => acc + (curr[key] || 0), 0);
             calibrationOffsets[key] = sum / calibrationSamples.length;
           }
-          // Reset session peaks after fresh calibration so Flex/Ext start clean from calibrated 0°
           maxFlexionSeen = 0;
           maxExtensionSeen = 0;
+          peakKapandjiScore = 0;
+          peakThumbAbduction = 0;
           initSessionMetricsMaps();
           peakFlexion.innerText = "0°";
           peakExtension.innerText = "0°";
@@ -1734,7 +1910,7 @@
       }
     }
 
-    // MediaPipe Result Handler (Routes results to Camera A or Camera B)
+    // MediaPipe Result Handler (Routes results to Camera A or Camera B & Triggers Weighted Fusion)
     hands.onResults((results) => {
       const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
       const landmarks = hasHand ? results.multiHandLandmarks[0] : null;
@@ -1747,8 +1923,9 @@
         hasHandA = hasHand;
 
         if (hasHand) {
+          latestMetricsA = extractFrameMetrics(landmarks, handednessLabel, 'A');
           update3DHand(landmarks);
-          processBiometrics(landmarks, handednessLabel);
+          fuseAndProcessBiometrics();
 
           const view = detectView(landmarks);
           if (view === "LATERAL") {
@@ -1758,18 +1935,29 @@
             viewBadge.className = "badge-view";
             viewText.innerText = "Front (Palmar View)";
           }
-        } else if (!hasHandB) {
-          palmSignOverride = null;
-          update3DHand(null);
+        } else {
+          camFlipOverride.A = null;
+          latestMetricsA = null;
+          if (!hasHandB) {
+            update3DHand(null);
+            if (fusionBadge) fusionBadge.innerText = "NO HAND DETECTED";
+          } else {
+            fuseAndProcessBiometrics();
+          }
         }
       } else if (currentTrackingTarget === 'B') {
         latestLandmarksB = landmarks;
         hasHandB = hasHand;
 
-        // If Camera 1 is occluded or not detecting, Camera 2 drives 3D Hand and Angles
-        if (hasHand && !hasHandA) {
-          update3DHand(landmarks);
-          processBiometrics(landmarks, handednessLabel);
+        if (hasHand) {
+          latestMetricsB = extractFrameMetrics(landmarks, handednessLabel, 'B');
+          if (!hasHandA) {
+            update3DHand(landmarks);
+          }
+          fuseAndProcessBiometrics();
+        } else {
+          camFlipOverride.B = null;
+          latestMetricsB = null;
         }
       }
     });
@@ -2018,9 +2206,17 @@
       }
       latestLandmarksA = null;
       latestLandmarksB = null;
+      latestMetricsA = null;
+      latestMetricsB = null;
       hasHandA = false;
       hasHandB = false;
       palmSignOverride = null;
+      camFlipOverride.A = null;
+      camFlipOverride.B = null;
+      if (fusionBadge) {
+        fusionBadge.innerText = "CAM 1 STANDBY";
+        fusionBadge.style.color = "var(--accent-cyan)";
+      }
       update3DHand(null);
       isRunning = false;
       toggleCamBtn.innerText = "Start Live Stream";
@@ -2196,14 +2392,22 @@
     resetSessionBtn.addEventListener('click', () => {
       maxFlexionSeen = 0;
       maxExtensionSeen = 0;
+      peakKapandjiScore = 0;
+      peakThumbAbduction = 0;
       reps = 0;
       isCurrentlyFlexed = false;
       palmSignOverride = null;
+      camFlipOverride.A = null;
+      camFlipOverride.B = null;
       initSessionMetricsMaps();
       peakFlexion.innerText = "0°";
       peakExtension.innerText = "0°";
       repCount.innerText = "0";
       recoveryScore.innerText = "0%";
+      if (thumbKapandjiVal) thumbKapandjiVal.innerText = "0 / 10";
+      if (thumbKapandjiStage) thumbKapandjiStage.innerText = "Target: None (Peak: 0/10)";
+      if (thumbAbductionVal) thumbAbductionVal.innerText = "0°";
+      if (thumbAbductionPeak) thumbAbductionPeak.innerText = "Peak Spread: 0°";
       if (liveDirectionBadge) {
         liveDirectionBadge.innerText = "NEUTRAL 0°";
         liveDirectionBadge.style.color = "#94a3b8";
@@ -2334,9 +2538,9 @@
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
       const notes = [
+        `• Thumb Specialized Metrics: Peak Kapandji Opposition Score = ${peakKapandjiScore}/10 | Peak Radial Abduction Spread = ${peakThumbAbduction}°.`,
         "• Bidirectional Neutral Zero Calibration: + angles represent Flexion (inward curl); - angles represent Extension (opening/stretch past 0°).",
-        "• One-Euro Adaptive Filter applied to suppress hand tremor micro-jitters while preserving rapid voluntary motion.",
-        "• Dual-Camera Orthogonal Tracking (Top + Lateral views) ensures continuous joint capture across full flexion-extension cycles."
+        "• Dual-Camera Weighted Sensor Fusion combines Top Dorsal + Lateral Side views alongside the One-Euro Adaptive Filter to minimize occlusion & tremor."
       ];
       let lineY = finalY + 5;
       notes.forEach(note => {
