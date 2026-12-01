@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,12 +8,14 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap"
+    rel="stylesheet">
+
   <!-- MediaPipe Hands & Camera Utils -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-  
+
   <!-- Three.js & OrbitControls for Real-Time 3D Digital Twin -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -225,7 +228,8 @@
       gap: 8px;
     }
 
-    select, button {
+    select,
+    button {
       background: #171b29;
       color: var(--text-main);
       border: 1px solid var(--card-border);
@@ -238,7 +242,8 @@
       transition: all 0.2s ease;
     }
 
-    select:hover, button:hover {
+    select:hover,
+    button:hover {
       border-color: #3b4263;
       background: #202538;
     }
@@ -490,24 +495,63 @@
 
     .bar-bg {
       flex: 1;
-      height: 6px;
+      height: 8px;
       background: #1c2033;
-      border-radius: 3px;
+      border-radius: 4px;
       overflow: hidden;
+      position: relative;
     }
 
-    .bar-fill {
-      height: 100%;
-      border-radius: 3px;
+    .bar-zero-tick {
+      position: absolute;
+      left: 35%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.35);
+      z-index: 2;
+    }
+
+    .bar-fill-ext {
+      position: absolute;
+      right: 65%;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: #a855f7;
+      border-radius: 3px 0 0 3px;
+      transition: width 0.1s ease;
+    }
+
+    .bar-fill-flex {
+      position: absolute;
+      left: 35%;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 0 3px 3px 0;
       transition: width 0.1s ease, background 0.2s ease;
     }
 
     /* Recovery Metrics Box */
     .stats-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 8px;
+    }
+
+    .rom-legend-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding: 5px 10px;
+      background: #151826;
+      border-radius: 8px;
+      border: 1px solid #22273d;
     }
 
     .stat-box {
@@ -635,8 +679,14 @@
       font-weight: 600;
     }
 
-    .ref-normal { color: #64748b; }
-    .ref-actual { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    .ref-normal {
+      color: #64748b;
+    }
+
+    .ref-actual {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+    }
 
     .session-timer-bar {
       display: flex;
@@ -714,6 +764,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Header -->
@@ -757,7 +808,8 @@
           <select id="cameraSelectB" style="display:none;" title="Secondary Camera 2">
             <option value="">Camera 2 (Lateral Side View)</option>
           </select>
-          <button id="calibrateBtn" style="border-color:var(--accent-gold); color:var(--accent-gold);" title="Calibrate 0° Baseline for Patient">🎯 Calibrate 0°</button>
+          <button id="calibrateBtn" style="border-color:var(--accent-gold); color:var(--accent-gold);"
+            title="Calibrate 0° Baseline for Patient">🎯 Calibrate 0°</button>
           <button id="reset3DViewBtn" title="Reset 3D Model Rotation">Reset 3D</button>
         </div>
       </div>
@@ -804,11 +856,15 @@
       <div class="marker-guide-bar">
         <div class="marker-dots-legend">
           <span style="font-weight:700; color:#fff;">Joint Markers:</span>
-          <span class="dot-item"><span class="color-circle" style="background:#ef4444;"></span> MCP Joint (Knuckle)</span>
-          <span class="dot-item"><span class="color-circle" style="background:#10b981;"></span> PIP Joint (Middle)</span>
-          <span class="dot-item"><span class="color-circle" style="background:#06b6d4;"></span> DIP Joint (Fingertip)</span>
+          <span class="dot-item"><span class="color-circle" style="background:#ef4444;"></span> MCP Joint
+            (Knuckle)</span>
+          <span class="dot-item"><span class="color-circle" style="background:#10b981;"></span> PIP Joint
+            (Middle)</span>
+          <span class="dot-item"><span class="color-circle" style="background:#06b6d4;"></span> DIP Joint
+            (Fingertip)</span>
         </div>
-        <span style="color:var(--accent-green); font-weight:700;" id="filterStatus">One-Euro Jitter Filter Active (Zero Noise)</span>
+        <span style="color:var(--accent-green); font-weight:700;" id="filterStatus">One-Euro Jitter Filter Active (Zero
+          Noise)</span>
       </div>
     </div>
 
@@ -838,17 +894,24 @@
         </div>
         <div class="session-timer-bar">
           <div>
-            <span style="font-size:0.68rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Session Duration</span>
+            <span style="font-size:0.68rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Session
+              Duration</span>
           </div>
           <div class="timer-display" id="sessionTimer">00:00</div>
         </div>
       </div>
-      
+
       <!-- Full 5-Finger ROM Matrix Table -->
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">All Fingers Joint ROM Matrix</div>
-          <span class="medical-note" id="calibrationNote">0° = Neutral Extension</span>
+          <span class="medical-note" id="calibrationNote">0° = Neutral (Flex + / Ext −)</span>
+        </div>
+
+        <div class="rom-legend-strip">
+          <span><strong style="color:#a855f7;">− Extension</strong> (Open / Back)</span>
+          <span id="liveDirectionBadge" style="font-weight:800; color:#94a3b8;">NEUTRAL 0°</span>
+          <span><strong style="color:#10b981;">+ Flexion</strong> (Bend / Fist)</span>
         </div>
 
         <table class="rom-table">
@@ -858,7 +921,7 @@
               <th>MCP</th>
               <th>PIP</th>
               <th>DIP</th>
-              <th style="width:110px;">Flexion</th>
+              <th style="width:130px;">Ext − | + Flex</th>
             </tr>
           </thead>
           <tbody id="matrixTableBody">
@@ -870,11 +933,11 @@
       <!-- TAM (Total Active Motion) Panel -->
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">📐 TAM — Total Active Motion</div>
-          <span class="medical-note">Gold Standard</span>
+          <div class="panel-title">📐 TAM — Bidirectional Active ROM</div>
+          <span class="medical-note">Flexion + Extension</span>
         </div>
         <div style="font-size:0.68rem; color:#64748b; margin-bottom:6px; line-height:1.4;">
-          TAM = (MCP + PIP + DIP Flexion) − Extension Lag &nbsp;|&nbsp; Normal TAM ≈ 260°
+          Tracks Peak Flexion (+) and Peak Extension (−) from Calibrated 0° Baseline
         </div>
         <div class="tam-grid" id="tamGrid">
           <!-- Dynamically populated -->
@@ -882,7 +945,7 @@
         <div class="clinical-grade-box">
           <div>
             <div class="grade-label">OVERALL HAND TAM CLASSIFICATION</div>
-            <div style="font-size:0.62rem; color:#475569; margin-top:2px;">Based on Average TAM across all fingers</div>
+            <div style="font-size:0.62rem; color:#475569; margin-top:2px;">Based on Average Flexion + Extension Arc</div>
           </div>
           <div class="grade-badge" id="tamGradeBadge" style="background:rgba(100,116,139,0.2); color:#94a3b8;">
             WAITING
@@ -894,13 +957,13 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">📊 Normal ROM Reference</div>
-          <span class="medical-note">ISOM Standard</span>
+          <span class="medical-note">ISOM Ext ↔ Flex</span>
         </div>
         <table class="ref-table">
           <thead>
             <tr>
               <th>Joint</th>
-              <th>Normal Range</th>
+              <th>Normal Ext ↔ Flex</th>
               <th>Patient Avg</th>
               <th>% of Normal</th>
             </tr>
@@ -908,19 +971,19 @@
           <tbody>
             <tr>
               <td style="color:#ef4444; font-weight:700;">MCP</td>
-              <td class="ref-normal">0° → 90°</td>
+              <td class="ref-normal">-30° ↔ +90°</td>
               <td class="ref-actual" id="refMcpAvg" style="color:var(--accent-cyan);">0°</td>
               <td class="ref-actual" id="refMcpPct" style="color:var(--accent-green);">0%</td>
             </tr>
             <tr>
               <td style="color:#10b981; font-weight:700;">PIP</td>
-              <td class="ref-normal">0° → 100°</td>
+              <td class="ref-normal">-15° ↔ +100°</td>
               <td class="ref-actual" id="refPipAvg" style="color:var(--accent-cyan);">0°</td>
               <td class="ref-actual" id="refPipPct" style="color:var(--accent-green);">0%</td>
             </tr>
             <tr>
               <td style="color:#06b6d4; font-weight:700;">DIP</td>
-              <td class="ref-normal">0° → 70°</td>
+              <td class="ref-normal">-10° ↔ +70°</td>
               <td class="ref-actual" id="refDipAvg" style="color:var(--accent-cyan);">0°</td>
               <td class="ref-actual" id="refDipPct" style="color:var(--accent-green);">0%</td>
             </tr>
@@ -932,7 +995,7 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">🩺 Clinical Interpretation</div>
-          <span class="medical-note">Auto-Assessed</span>
+          <span class="medical-note">Flex + Ext</span>
         </div>
         <div id="interpretationList">
           <!-- Dynamically populated -->
@@ -943,13 +1006,17 @@
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">Session Recovery Metrics</div>
-          <span style="font-size:0.75rem; color:var(--text-muted);">Neutral Zero Standard</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Bidirectional Neutral Zero</span>
         </div>
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">Peak Flexion</div>
+            <div class="stat-label">Peak Flexion (+)</div>
             <div class="stat-value" id="peakFlexion" style="color:var(--accent-cyan);">0°</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Peak Extension (−)</div>
+            <div class="stat-value" id="peakExtension" style="color:#a855f7;">0°</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Active Reps</div>
@@ -962,12 +1029,13 @@
         </div>
 
         <div class="challenge-banner">
-          <strong>Medical Grade Precision:</strong> The <strong>One-Euro Adaptive Filter</strong> eliminates hand tremor micro-jitters, while <strong>0° Calibration</strong> accounts for patient-specific finger posture.
+          <strong>Bidirectional Precision:</strong> After <strong>0° Calibration</strong>, inward bending logs as <strong>+Flexion</strong> and outward straightening/hyperextension logs as <strong>−Extension</strong>.
         </div>
 
         <div style="margin-top:14px; display:flex; gap:10px;">
           <button id="resetSessionBtn" style="flex:1;">Reset Session</button>
-          <button id="exportBtn" style="flex:1; border-color:var(--accent-cyan); color:var(--accent-cyan);">Export Doctor Report (PDF)</button>
+          <button id="exportBtn" style="flex:1; border-color:var(--accent-cyan); color:var(--accent-cyan);">Export
+            Doctor Report (PDF)</button>
         </div>
       </div>
 
@@ -1070,13 +1138,16 @@
 
     const matrixTableBody = document.getElementById('matrixTableBody');
     const peakFlexion = document.getElementById('peakFlexion');
+    const peakExtension = document.getElementById('peakExtension');
     const repCount = document.getElementById('repCount');
     const recoveryScore = document.getElementById('recoveryScore');
+    const liveDirectionBadge = document.getElementById('liveDirectionBadge');
     const resetSessionBtn = document.getElementById('resetSessionBtn');
     const exportBtn = document.getElementById('exportBtn');
 
     let isRunning = false;
     let maxFlexionSeen = 0;
+    let maxExtensionSeen = 0;
     let reps = 0;
     let isCurrentlyFlexed = false;
     let viewHistory = [];
@@ -1085,6 +1156,14 @@
     let latestLandmarksA = null;
     let latestLandmarksB = null;
     let currentTrackingTarget = 'A';
+    let palmSignOverride = null; // Auto-safeguard if handedness flips
+
+    // Per-finger live & peak session tracking (Flexion + Extension)
+    const liveJointAngles = {};
+    const peakFlexByFinger = {};
+    const peakExtByFinger = {};
+    const peakJointFlex = { mcp: {}, pip: {}, dip: {} };
+    const peakJointExt = { mcp: {}, pip: {}, dip: {} };
 
     // Filter registry for each joint
     const angleFilters = {};
@@ -1104,12 +1183,23 @@
     ];
 
     const CONNECTIONS = [
-      [0,1],[1,2],[2,3],[3,4],
-      [0,5],[5,6],[6,7],[7,8],
-      [5,9],[9,10],[10,11],[11,12],
-      [9,13],[13,14],[14,15],[15,16],
-      [13,17],[0,17],[17,18],[18,19],[19,20]
+      [0, 1], [1, 2], [2, 3], [3, 4],
+      [0, 5], [5, 6], [6, 7], [7, 8],
+      [5, 9], [9, 10], [10, 11], [11, 12],
+      [9, 13], [13, 14], [14, 15], [15, 16],
+      [13, 17], [0, 17], [17, 18], [18, 19], [19, 20]
     ];
+
+    function initSessionMetricsMaps() {
+      FINGERS.forEach(f => {
+        liveJointAngles[f.name] = { mcp: 0, pip: 0, dip: 0 };
+        peakFlexByFinger[f.name] = 0;
+        peakExtByFinger[f.name] = 0;
+        peakJointFlex.mcp[f.name] = 0; peakJointFlex.pip[f.name] = 0; peakJointFlex.dip[f.name] = 0;
+        peakJointExt.mcp[f.name] = 0; peakJointExt.pip[f.name] = 0; peakJointExt.dip[f.name] = 0;
+      });
+    }
+    initSessionMetricsMaps();
 
     // Initialize One-Euro Filters for all joints
     FINGERS.forEach(f => {
@@ -1118,7 +1208,7 @@
       if (f.dip) angleFilters[`${f.name}_dip`] = new OneEuroFilter();
     });
 
-    // Build Table Rows
+    // Build Table Rows with Bidirectional (Extension − | 0° | + Flexion) Bar
     matrixTableBody.innerHTML = FINGERS.map(f => `
       <tr id="row-${f.name}">
         <td>
@@ -1133,9 +1223,11 @@
         <td>
           <div class="angle-bar-wrapper">
             <div class="bar-bg">
-              <div class="bar-fill" id="${f.name}-bar" style="width:0%; background:${f.col};"></div>
+              <div class="bar-zero-tick"></div>
+              <div class="bar-fill-ext" id="${f.name}-bar-ext"></div>
+              <div class="bar-fill-flex" id="${f.name}-bar-flex" style="background:${f.col};"></div>
             </div>
-            <span style="font-size:0.75rem; font-family:'JetBrains Mono'; font-weight:700; width:28px;" id="${f.name}-total">0°</span>
+            <span style="font-size:0.75rem; font-family:'JetBrains Mono'; font-weight:700; width:36px; text-align:right;" id="${f.name}-total">0°</span>
           </div>
         </td>
       </tr>
@@ -1158,7 +1250,7 @@
         pane3D.style.display = 'flex';
         cameraSelectB.style.display = 'none';
         if (cameraInstanceB) {
-          try { cameraInstanceB.stop(); } catch(e){}
+          try { cameraInstanceB.stop(); } catch (e) { }
           cameraInstanceB = null;
         }
       } else if (mode === "DUAL_CAM") {
@@ -1335,24 +1427,69 @@
     }
 
     /* ==========================================================
-       BIOMECHANICS CALCULATIONS & ONE-EURO FILTERING
+       BIOMECHANICS CALCULATIONS (FLEXION + EXTENSION) & FILTERING
        ========================================================== */
-    function calculateClinicalFlexion(p1, p2, p3) {
+    function vecSub(a, b) {
+      return { x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) };
+    }
+    function vecDot(a, b) {
+      return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+    function vecCross(a, b) {
+      return {
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x
+      };
+    }
+    function vecMag(v) {
+      return Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    }
+    function vecNorm(v) {
+      const m = vecMag(v);
+      return m > 1e-6 ? { x: v.x / m, y: v.y / m, z: v.z / m } : { x: 0, y: 0, z: 0 };
+    }
+
+    function getPalmarDirection(landmarks, handednessLabel, flipSign = false) {
+      const u = vecSub(landmarks[5], landmarks[0]);
+      const v = vecSub(landmarks[17], landmarks[0]);
+      const rawNormal = vecNorm(vecCross(u, v));
+      let sign = (handednessLabel === 'Right') ? 1 : -1;
+      if (flipSign) sign *= -1;
+      return { x: rawNormal.x * sign, y: rawNormal.y * sign, z: rawNormal.z * sign };
+    }
+
+    // Signed clinical joint angle: Positive (+) = Flexion (bending inward), Negative (-) = Extension (opening/hyperextension)
+    function calculateSignedJointAngle(p1, p2, p3, palmarDir, ulnarDir, isThumb = false) {
       if (!p1 || !p2 || !p3) return 0;
-      const v1 = { x: p1.x - p2.x, y: p1.y - p2.y, z: (p1.z || 0) - (p2.z || 0) };
-      const v2 = { x: p3.x - p2.x, y: p3.y - p2.y, z: (p3.z || 0) - (p2.z || 0) };
+      const vIn = vecNorm(vecSub(p2, p1));
+      const vOut = vecNorm(vecSub(p3, p2));
+      if (vecMag(vIn) === 0 || vecMag(vOut) === 0) return 0;
 
-      const dot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-      const mag1 = Math.sqrt(v1.x * v1.x + v1.y * v1.y + v1.z * v1.z);
-      const mag2 = Math.sqrt(v2.x * v2.x + v2.y * v2.y + v2.z * v2.z);
+      const inwardDir = isThumb
+        ? vecNorm({
+            x: palmarDir.x * 0.75 + ulnarDir.x * 0.65,
+            y: palmarDir.y * 0.75 + ulnarDir.y * 0.65,
+            z: palmarDir.z * 0.75 + ulnarDir.z * 0.65
+          })
+        : palmarDir;
 
-      if (mag1 === 0 || mag2 === 0) return 0;
-      let cosVal = dot / (mag1 * mag2);
-      cosVal = Math.max(-1.0, Math.min(1.0, cosVal));
-      const interiorAngle = (Math.acos(cosVal) * 180) / Math.PI;
+      const proj = vecDot(inwardDir, vIn);
+      const perp = vecNorm({
+        x: inwardDir.x - vIn.x * proj,
+        y: inwardDir.y - vIn.y * proj,
+        z: inwardDir.z - vIn.z * proj
+      });
 
-      const rawFlexion = Math.max(0, Math.min(115, 180 - interiorAngle));
-      return rawFlexion;
+      if (vecMag(perp) < 1e-4) {
+        let cosVal = Math.max(-1.0, Math.min(1.0, vecDot(vIn, vOut)));
+        return Math.max(-45, Math.min(115, (Math.acos(cosVal) * 180) / Math.PI));
+      }
+
+      const cosA = vecDot(vOut, vIn);
+      const sinA = vecDot(vOut, perp);
+      const signedDeg = (Math.atan2(sinA, cosA) * 180) / Math.PI;
+      return Math.max(-55, Math.min(115, signedDeg));
     }
 
     function detectView(landmarks) {
@@ -1375,10 +1512,18 @@
       return lateralCount >= 4 ? "LATERAL" : "FRONT";
     }
 
-    function getFlexionColor(flexionDeg) {
-      if (flexionDeg >= 60) return "#10b981";
-      if (flexionDeg >= 25) return "#f59e0b";
-      return "#06b6d4";
+    function getRomColor(deg) {
+      if (deg >= 60) return "#10b981";      // Strong Flexion (Green)
+      if (deg >= 25) return "#f59e0b";      // Moderate Flexion (Amber)
+      if (deg > 3) return "#06b6d4";        // Mild Flexion (Cyan)
+      if (deg >= -3) return "#94a3b8";      // Neutral 0° (Slate)
+      return "#a855f7";                     // Extension (Purple)
+    }
+
+    function formatSignedDeg(val) {
+      if (val > 0) return `+${val}°`;
+      if (val < 0) return `${val}°`;
+      return `0°`;
     }
 
     // Patient Baseline Calibration
@@ -1418,16 +1563,34 @@
       ctx.stroke();
     }
 
-    // Biometrics & Angle Calculation Engine
-    function processBiometrics(landmarks) {
+    // Biometrics & Bidirectional Angle Calculation Engine (Flexion + Extension)
+    function processBiometrics(landmarks, handednessLabel = 'Left') {
       const now = performance.now();
-      let currentMaxPip = 0;
+      let currentMaxPip = -999;
+      let currentMinPip = 999;
       const currentFrameRaw = {};
 
+      const ulnarDir = vecNorm(vecSub(landmarks[17], landmarks[5]));
+      let palmarDir = getPalmarDirection(landmarks, handednessLabel, palmSignOverride === true);
+
+      // Safeguard against hardware-mirrored webcams: human 4-finger PIP cannot hyperextend < -45°
+      if (palmSignOverride === null) {
+        let pipSum = 0;
+        for (let i = 0; i < 4; i++) {
+          const f = FINGERS[i];
+          pipSum += calculateSignedJointAngle(landmarks[f.pip[0]], landmarks[f.pip[1]], landmarks[f.pip[2]], palmarDir, ulnarDir, false);
+        }
+        if ((pipSum / 4) < -45) {
+          palmSignOverride = true;
+          palmarDir = getPalmarDirection(landmarks, handednessLabel, true);
+        }
+      }
+
       for (const f of FINGERS) {
-        const rawMcp = calculateClinicalFlexion(landmarks[f.mcp[0]], landmarks[f.mcp[1]], landmarks[f.mcp[2]]);
-        const rawPip = calculateClinicalFlexion(landmarks[f.pip[0]], landmarks[f.pip[1]], landmarks[f.pip[2]]);
-        const rawDip = f.dip ? calculateClinicalFlexion(landmarks[f.dip[0]], landmarks[f.dip[1]], landmarks[f.dip[2]]) : 0;
+        const isThumb = f.name === "Thumb";
+        const rawMcp = calculateSignedJointAngle(landmarks[f.mcp[0]], landmarks[f.mcp[1]], landmarks[f.mcp[2]], palmarDir, ulnarDir, isThumb);
+        const rawPip = calculateSignedJointAngle(landmarks[f.pip[0]], landmarks[f.pip[1]], landmarks[f.pip[2]], palmarDir, ulnarDir, isThumb);
+        const rawDip = f.dip ? calculateSignedJointAngle(landmarks[f.dip[0]], landmarks[f.dip[1]], landmarks[f.dip[2]], palmarDir, ulnarDir, false) : 0;
 
         currentFrameRaw[`${f.name}_mcp`] = rawMcp;
         currentFrameRaw[`${f.name}_pip`] = rawPip;
@@ -1438,35 +1601,87 @@
         const smoothPip = angleFilters[`${f.name}_pip`].filter(rawPip, now);
         const smoothDip = f.dip ? angleFilters[`${f.name}_dip`].filter(rawDip, now) : 0;
 
-        // Apply Patient 0° Calibration Offset
+        // Apply Patient 0° Calibration Offset WITHOUT clamping negative angles (preserves Extension!)
         const offsetMcp = calibrationOffsets[`${f.name}_mcp`] || 0;
         const offsetPip = calibrationOffsets[`${f.name}_pip`] || 0;
         const offsetDip = calibrationOffsets[`${f.name}_dip`] || 0;
 
-        const finalMcp = Math.round(Math.max(0, smoothMcp - offsetMcp));
-        const finalPip = Math.round(Math.max(0, smoothPip - offsetPip));
-        const finalDip = f.dip ? Math.round(Math.max(0, smoothDip - offsetDip)) : null;
+        const finalMcp = Math.round(Math.max(-60, Math.min(115, smoothMcp - offsetMcp)));
+        const finalPip = Math.round(Math.max(-60, Math.min(115, smoothPip - offsetPip)));
+        const finalDip = f.dip ? Math.round(Math.max(-60, Math.min(115, smoothDip - offsetDip))) : null;
+
+        liveJointAngles[f.name] = { mcp: finalMcp, pip: finalPip, dip: finalDip ?? 0 };
+
+        // Record Peak Flexion (+) and Peak Extension (-) per finger & per joint
+        if (finalPip > peakFlexByFinger[f.name]) peakFlexByFinger[f.name] = finalPip;
+        if (finalPip < 0 && Math.abs(finalPip) > peakExtByFinger[f.name]) {
+          peakExtByFinger[f.name] = Math.abs(finalPip);
+        }
+
+        if (finalMcp > peakJointFlex.mcp[f.name]) peakJointFlex.mcp[f.name] = finalMcp;
+        if (finalMcp < 0 && Math.abs(finalMcp) > peakJointExt.mcp[f.name]) peakJointExt.mcp[f.name] = Math.abs(finalMcp);
+
+        if (finalPip > peakJointFlex.pip[f.name]) peakJointFlex.pip[f.name] = finalPip;
+        if (finalPip < 0 && Math.abs(finalPip) > peakJointExt.pip[f.name]) peakJointExt.pip[f.name] = Math.abs(finalPip);
+
+        if (finalDip !== null) {
+          if (finalDip > peakJointFlex.dip[f.name]) peakJointFlex.dip[f.name] = finalDip;
+          if (finalDip < 0 && Math.abs(finalDip) > peakJointExt.dip[f.name]) peakJointExt.dip[f.name] = Math.abs(finalDip);
+        }
 
         if (finalPip > currentMaxPip) currentMaxPip = finalPip;
+        if (finalPip < currentMinPip) currentMinPip = finalPip;
 
         const mcpEl = document.getElementById(`${f.name}-mcp`);
         const pipEl = document.getElementById(`${f.name}-pip`);
         const dipEl = document.getElementById(`${f.name}-dip`);
-        const barEl = document.getElementById(`${f.name}-bar`);
+        const barFlexEl = document.getElementById(`${f.name}-bar-flex`);
+        const barExtEl = document.getElementById(`${f.name}-bar-ext`);
         const totalEl = document.getElementById(`${f.name}-total`);
 
-        if (mcpEl) mcpEl.innerText = `${finalMcp}°`;
-        if (pipEl) pipEl.innerText = `${finalPip}°`;
-        if (dipEl && f.dip) dipEl.innerText = `${finalDip}°`;
+        if (mcpEl) {
+          mcpEl.innerText = formatSignedDeg(finalMcp);
+          mcpEl.style.color = finalMcp < -3 ? "#a855f7" : f.col;
+        }
+        if (pipEl) {
+          pipEl.innerText = formatSignedDeg(finalPip);
+          pipEl.style.color = finalPip < -3 ? "#a855f7" : f.col;
+        }
+        if (dipEl && f.dip) {
+          dipEl.innerText = formatSignedDeg(finalDip);
+          dipEl.style.color = finalDip < -3 ? "#a855f7" : f.col;
+        }
 
-        const pct = Math.max(0, Math.min(100, (finalPip / 90) * 100));
-        if (barEl) {
-          barEl.style.width = `${pct}%`;
-          barEl.style.background = getFlexionColor(finalPip);
+        // Bidirectional Bar: Left 0..35% = Extension (-45° to 0°), Right 35..100% = Flexion (0° to +90°)
+        if (barFlexEl && barExtEl) {
+          if (finalPip >= 0) {
+            const flexWidth = Math.min(65, (finalPip / 90) * 65);
+            barFlexEl.style.width = `${flexWidth}%`;
+            barFlexEl.style.background = getRomColor(finalPip);
+            barExtEl.style.width = `0%`;
+          } else {
+            const extWidth = Math.min(35, (Math.abs(finalPip) / 45) * 35);
+            barExtEl.style.width = `${extWidth}%`;
+            barFlexEl.style.width = `0%`;
+          }
         }
         if (totalEl) {
-          totalEl.innerText = `${finalPip}°`;
-          totalEl.style.color = getFlexionColor(finalPip);
+          totalEl.innerText = formatSignedDeg(finalPip);
+          totalEl.style.color = getRomColor(finalPip);
+        }
+      }
+
+      // Live Direction Badge Indicator
+      if (liveDirectionBadge) {
+        if (currentMaxPip > 8) {
+          liveDirectionBadge.innerText = `FLEXION (+${currentMaxPip}°)`;
+          liveDirectionBadge.style.color = "#10b981";
+        } else if (currentMinPip < -5) {
+          liveDirectionBadge.innerText = `EXTENSION (${currentMinPip}°)`;
+          liveDirectionBadge.style.color = "#a855f7";
+        } else {
+          liveDirectionBadge.innerText = "NEUTRAL (0°)";
+          liveDirectionBadge.style.color = "#94a3b8";
         }
       }
 
@@ -1482,25 +1697,39 @@
             const sum = calibrationSamples.reduce((acc, curr) => acc + (curr[key] || 0), 0);
             calibrationOffsets[key] = sum / calibrationSamples.length;
           }
+          // Reset session peaks after fresh calibration so Flex/Ext start clean from calibrated 0°
+          maxFlexionSeen = 0;
+          maxExtensionSeen = 0;
+          initSessionMetricsMaps();
+          peakFlexion.innerText = "0°";
+          peakExtension.innerText = "0°";
           isCalibrating = false;
           calibrationBanner.classList.remove('active');
-          calibrationNote.innerText = "0° Baseline Calibrated ✅";
+          calibrationNote.innerText = "0° Calibrated (Flex + / Ext −) ✅";
           calibrationNote.style.color = "var(--accent-green)";
         }
       }
 
       if (currentMaxPip > maxFlexionSeen) {
         maxFlexionSeen = currentMaxPip;
-        peakFlexion.innerText = `${maxFlexionSeen}°`;
-        const score = Math.round(Math.min(100, (maxFlexionSeen / 85) * 100));
-        recoveryScore.innerText = `${score}%`;
+        peakFlexion.innerText = `+${maxFlexionSeen}°`;
+      }
+      if (currentMinPip < 0 && Math.abs(currentMinPip) > maxExtensionSeen) {
+        maxExtensionSeen = Math.abs(currentMinPip);
+        peakExtension.innerText = `-${maxExtensionSeen}°`;
       }
 
-      if (currentMaxPip >= 55 && !isCurrentlyFlexed) {
+      // Bidirectional Recovery Score: Flexion arc (85°) + Extension arc (20°)
+      const totalBidirectionalArc = maxFlexionSeen + maxExtensionSeen;
+      const score = Math.round(Math.min(100, (totalBidirectionalArc / 95) * 100));
+      recoveryScore.innerText = `${score}%`;
+
+      // Complete Cycle Rep Counter (Flexion >= 45° -> Extension/Return <= 12°)
+      if (currentMaxPip >= 45 && !isCurrentlyFlexed) {
         isCurrentlyFlexed = true;
         reps++;
         repCount.innerText = reps;
-      } else if (currentMaxPip <= 20 && isCurrentlyFlexed) {
+      } else if (currentMaxPip <= 12 && isCurrentlyFlexed) {
         isCurrentlyFlexed = false;
       }
     }
@@ -1509,6 +1738,9 @@
     hands.onResults((results) => {
       const hasHand = results.multiHandLandmarks && results.multiHandLandmarks.length > 0;
       const landmarks = hasHand ? results.multiHandLandmarks[0] : null;
+      const handednessLabel = (results.multiHandedness && results.multiHandedness[0])
+        ? results.multiHandedness[0].label
+        : 'Left';
 
       if (currentTrackingTarget === 'A') {
         latestLandmarksA = landmarks;
@@ -1516,7 +1748,7 @@
 
         if (hasHand) {
           update3DHand(landmarks);
-          processBiometrics(landmarks);
+          processBiometrics(landmarks, handednessLabel);
 
           const view = detectView(landmarks);
           if (view === "LATERAL") {
@@ -1527,6 +1759,7 @@
             viewText.innerText = "Front (Palmar View)";
           }
         } else if (!hasHandB) {
+          palmSignOverride = null;
           update3DHand(null);
         }
       } else if (currentTrackingTarget === 'B') {
@@ -1536,7 +1769,7 @@
         // If Camera 1 is occluded or not detecting, Camera 2 drives 3D Hand and Angles
         if (hasHand && !hasHandA) {
           update3DHand(landmarks);
-          processBiometrics(landmarks);
+          processBiometrics(landmarks, handednessLabel);
         }
       }
     });
@@ -1661,11 +1894,11 @@
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoDevices = devices.filter(d => d.kind === 'videoinput');
 
-        const optHtmlA = videoDevices.map((d, idx) => 
+        const optHtmlA = videoDevices.map((d, idx) =>
           `<option value="${d.deviceId}">${d.label || 'Camera 1 (Top View ' + (idx + 1) + ')'}</option>`
         ).join('');
 
-        const optHtmlB = videoDevices.map((d, idx) => 
+        const optHtmlB = videoDevices.map((d, idx) =>
           `<option value="${d.deviceId}">${d.label || 'Camera 2 (Side View ' + (idx + 1) + ')'}</option>`
         ).join('');
 
@@ -1686,7 +1919,7 @@
 
     async function startCameraB() {
       if (videoB.srcObject) {
-        try { videoB.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+        try { videoB.srcObject.getTracks().forEach(t => t.stop()); } catch (e) { }
         videoB.srcObject = null;
       }
 
@@ -1729,10 +1962,13 @@
         return;
       }
 
+      const devA = cameraSelectA.value || null;
       try {
-        const streamA = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 } }
-        });
+        const constraintsA = devA
+          ? { video: { deviceId: { ideal: devA }, width: { ideal: 1280 }, height: { ideal: 720 } } }
+          : { video: { width: { ideal: 1280 }, height: { ideal: 720 } } };
+
+        const streamA = await navigator.mediaDevices.getUserMedia(constraintsA);
         videoA.srcObject = streamA;
         videoA.muted = true;
         videoA.playsInline = true;
@@ -1749,13 +1985,18 @@
         isRunning = true;
         toggleCamBtn.innerText = "Stop System";
         toggleCamBtn.style.background = "#ef4444";
+        startSessionTimer();
 
         if (currentMode === "DUAL_CAM" || currentMode === "TRI_VIEW") {
           await startCameraB();
         }
 
-        // Refresh camera labels (now permission is granted)
+        // Refresh camera labels (now permission is granted) while preserving selected values
+        const prevA = cameraSelectA.value;
+        const prevB = cameraSelectB.value;
         await populateCameras();
+        if (prevA && [...cameraSelectA.options].some(o => o.value === prevA)) cameraSelectA.value = prevA;
+        if (prevB && [...cameraSelectB.options].some(o => o.value === prevB)) cameraSelectB.value = prevB;
 
         // Start AI tracking loop
         runTrackingLoop();
@@ -1766,6 +2007,7 @@
     }
 
     function stopSystem() {
+      stopSessionTimer();
       if (videoA.srcObject) {
         videoA.srcObject.getTracks().forEach(t => t.stop());
         videoA.srcObject = null;
@@ -1778,6 +2020,7 @@
       latestLandmarksB = null;
       hasHandA = false;
       hasHandB = false;
+      palmSignOverride = null;
       update3DHand(null);
       isRunning = false;
       toggleCamBtn.innerText = "Start Live Stream";
@@ -1825,18 +2068,18 @@
     }
 
     /* ==========================================================
-       TAM (TOTAL ACTIVE MOTION) CALCULATION & CLINICAL PANELS
+       TAM (BIDIRECTIONAL FLEXION + EXTENSION) & CLINICAL PANELS
        ========================================================== */
     const NORMAL_ROM = { MCP: 90, PIP: 100, DIP: 70 };
     const TAM_NORMAL = 260; // MCP(90) + PIP(100) + DIP(70) = 260°
 
-    // Build TAM cards
+    // Build TAM cards showing both Flexion (+) and Extension (-)
     const tamGrid = document.getElementById('tamGrid');
     tamGrid.innerHTML = FINGERS.map(f => `
       <div class="tam-card">
         <div class="tam-label">${f.name}</div>
         <div class="tam-value" id="tam-${f.name}" style="color:${f.col};">0°</div>
-        <div class="tam-sub" id="tam-pct-${f.name}">0% of normal</div>
+        <div class="tam-sub" id="tam-pct-${f.name}">F: +0° | E: 0°</div>
       </div>
     `).join('');
 
@@ -1850,6 +2093,15 @@
       </div>
     `).join('');
 
+    function getFingerClinicalAssessment(pFlex, pExt) {
+      if (pFlex >= 65 && pExt >= 10) return { text: `Flex +${pFlex}° / Ext -${pExt}° — Full bidirectional ROM`, color: '#10b981' };
+      if (pFlex >= 65) return { text: `Flex +${pFlex}° / Ext -${pExt}° — Good flexion, low hyperextension`, color: '#06b6d4' };
+      if (pFlex >= 35 && pExt >= 10) return { text: `Flex +${pFlex}° / Ext -${pExt}° — Improving both directions`, color: '#f59e0b' };
+      if (pExt >= 12 && pFlex < 35) return { text: `Ext -${pExt}° active / Flex +${pFlex}° — Limited bending`, color: '#a855f7' };
+      if (pFlex >= 15 || pExt >= 5) return { text: `Flex +${pFlex}° / Ext -${pExt}° — Needs targeted ROM therapy`, color: '#f97316' };
+      return { text: 'Awaiting active flexion/extension...', color: '#64748b' };
+    }
+
     function updateClinicalPanels() {
       let totalTam = 0;
       let fingerCount = 0;
@@ -1857,51 +2109,33 @@
       let countMcp = 0, countPip = 0, countDip = 0;
 
       for (const f of FINGERS) {
-        const mcpEl = document.getElementById(`${f.name}-mcp`);
-        const pipEl = document.getElementById(`${f.name}-pip`);
-        const dipEl = document.getElementById(`${f.name}-dip`);
+        const mcpFlex = peakJointFlex.mcp[f.name] || 0;
+        const pipFlex = peakJointFlex.pip[f.name] || 0;
+        const dipFlex = f.dip ? (peakJointFlex.dip[f.name] || 0) : 0;
 
-        const mcp = parseInt(mcpEl?.innerText) || 0;
-        const pip = parseInt(pipEl?.innerText) || 0;
-        const dip = f.dip ? (parseInt(dipEl?.innerText) || 0) : 0;
+        const mcpExt = peakJointExt.mcp[f.name] || 0;
+        const pipExt = peakJointExt.pip[f.name] || 0;
+        const dipExt = f.dip ? (peakJointExt.dip[f.name] || 0) : 0;
 
-        const tam = mcp + pip + dip;
-        const tamNorm = f.dip ? TAM_NORMAL : 190; // Thumb has no DIP: MCP(90)+PIP(100)=190
-        const tamPct = Math.min(100, Math.round((tam / tamNorm) * 100));
+        // Total Bidirectional ROM Arc across MCP + PIP + DIP (Flexion + Extension)
+        const tam = mcpFlex + pipFlex + dipFlex + mcpExt + pipExt + dipExt;
+        const pFlex = peakFlexByFinger[f.name] || 0;
+        const pExt = peakExtByFinger[f.name] || 0;
 
-        // Update TAM card
         const tamValEl = document.getElementById(`tam-${f.name}`);
         const tamPctEl = document.getElementById(`tam-pct-${f.name}`);
         if (tamValEl) tamValEl.innerText = `${tam}°`;
-        if (tamPctEl) tamPctEl.innerText = `${tamPct}% of normal`;
+        if (tamPctEl) tamPctEl.innerText = `F: +${pFlex}° | E: -${pExt}°`;
 
         totalTam += tam;
         fingerCount++;
-        sumMcp += mcp; countMcp++;
-        sumPip += pip; countPip++;
-        if (f.dip) { sumDip += dip; countDip++; }
+        sumMcp += (mcpFlex + mcpExt); countMcp++;
+        sumPip += (pipFlex + pipExt); countPip++;
+        if (f.dip) { sumDip += (dipFlex + dipExt); countDip++; }
 
-        // Per-finger clinical interpretation
         const interpEl = document.getElementById(`interp-${f.name}`);
         if (interpEl) {
-          let text = '';
-          let color = '';
-          if (pip >= 70) {
-            text = 'Functional flexion — Active ROM normal';
-            color = '#10b981';
-          } else if (pip >= 45) {
-            text = 'Moderate movement — Improving recovery';
-            color = '#f59e0b';
-          } else if (pip >= 20) {
-            text = 'Limited flexion — Needs targeted therapy';
-            color = '#f97316';
-          } else if (pip > 5) {
-            text = 'Minimal trace movement detected';
-            color = '#ef4444';
-          } else {
-            text = 'No active flexion — Resting extension';
-            color = '#64748b';
-          }
+          const { text, color } = getFingerClinicalAssessment(pFlex, pExt);
           interpEl.innerText = text;
           interpEl.style.color = color;
         }
@@ -1932,7 +2166,7 @@
         gradeBadge.style.color = gradeColor;
       }
 
-      // Reference ROM comparison
+      // Reference ROM comparison (Peak bidirectional arc per joint)
       const avgMcp = countMcp ? Math.round(sumMcp / countMcp) : 0;
       const avgPip = countPip ? Math.round(sumPip / countPip) : 0;
       const avgDip = countDip ? Math.round(sumDip / countDip) : 0;
@@ -1961,11 +2195,19 @@
 
     resetSessionBtn.addEventListener('click', () => {
       maxFlexionSeen = 0;
+      maxExtensionSeen = 0;
       reps = 0;
       isCurrentlyFlexed = false;
+      palmSignOverride = null;
+      initSessionMetricsMaps();
       peakFlexion.innerText = "0°";
+      peakExtension.innerText = "0°";
       repCount.innerText = "0";
       recoveryScore.innerText = "0%";
+      if (liveDirectionBadge) {
+        liveDirectionBadge.innerText = "NEUTRAL 0°";
+        liveDirectionBadge.style.color = "#94a3b8";
+      }
       document.getElementById('sessionTimer').innerText = "00:00";
       sessionStartTime = Date.now();
       for (const k in angleFilters) angleFilters[k].reset();
@@ -1985,6 +2227,13 @@
       const today = new Date();
       const dateStr = today.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+      const pName = document.getElementById('patientName')?.value || 'Not Specified';
+      const pId = document.getElementById('patientId')?.value || 'N/A';
+      const pAge = document.getElementById('patientAge')?.value || 'N/A';
+      const pDiag = document.getElementById('patientDiagnosis')?.value || 'Hand Neuro-Rehabilitation';
+      const pHand = document.getElementById('handSide')?.value === 'left' ? 'Left Hand' : 'Right Hand';
+      const pDuration = document.getElementById('sessionTimer')?.innerText || '00:00';
+
       doc.setFillColor(16, 19, 29);
       doc.rect(0, 0, 210, 36, 'F');
 
@@ -1996,77 +2245,83 @@
       doc.setTextColor(200, 210, 225);
       doc.setFontSize(9.5);
       doc.setFont('helvetica', 'normal');
-      doc.text("Dual-Camera Orthogonal Setup & 3D Digital Twin Kinematic Report", 14, 23);
-      doc.text("Standard: ISOM Neutral Zero Method (0° Extension to 90° Flexion)", 14, 29);
+      doc.text("Bidirectional Kinematics: Flexion (+) & Extension (-) from Calibrated 0°", 14, 23);
+      doc.text("Standard: ISOM Neutral Zero Method | Dual-Camera 3D ROM", 14, 29);
 
       doc.setTextColor(50, 50, 60);
       doc.setFontSize(9.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("ASSESSMENT SPECIFICATIONS", 14, 45);
+      doc.text("PATIENT & ASSESSMENT SPECIFICATIONS", 14, 44);
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.text(`Evaluation Date: ${dateStr}`, 14, 51);
-      doc.text(`Active Mode: ${currentMode === 'TRI_VIEW' ? 'Tri-View (Dual Camera + 3D Twin)' : currentMode === 'DUAL_CAM' ? 'Dual-Camera Box View' : 'Single Cam + 3D Hand'}`, 14, 56);
-      doc.text("Filtering: One-Euro Adaptive Low-Pass Filter (Zero Micro-Jitter)", 14, 61);
+      doc.setFontSize(8.2);
+      doc.text(`Patient: ${pName}  |  ID: ${pId}  |  Age/Gender: ${pAge}`, 14, 50);
+      doc.text(`Diagnosis: ${pDiag}  |  Affected Side: ${pHand}  |  Duration: ${pDuration}`, 14, 55);
+      doc.text(`Evaluation Date: ${dateStr}  |  Mode: ${currentMode}`, 14, 60);
 
       doc.setFillColor(240, 253, 244);
       doc.setDrawColor(16, 185, 129);
-      doc.roundedRect(132, 42, 64, 22, 3, 3, 'FD');
+      doc.roundedRect(148, 41, 48, 22, 3, 3, 'FD');
 
       doc.setTextColor(16, 185, 129);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(16);
-      doc.text(`${recoveryScore.innerText}`, 136, 53);
-
-      doc.setFontSize(8);
-      doc.setTextColor(80, 100, 90);
-      doc.text("Recovery Mobility Score", 136, 59);
-
-      doc.setFillColor(248, 250, 252);
-      doc.setDrawColor(226, 232, 240);
-      doc.roundedRect(14, 69, 58, 19, 2, 2, 'FD');
-      doc.roundedRect(76, 69, 58, 19, 2, 2, 'FD');
-      doc.roundedRect(138, 69, 58, 19, 2, 2, 'FD');
+      doc.text(`${recoveryScore.innerText}`, 153, 52);
 
       doc.setFontSize(7.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text("PEAK BEND FLEXION", 18, 75);
-      doc.text("ACTIVE REPETITIONS", 80, 75);
-      doc.text("REHABILITATION STATUS", 142, 75);
+      doc.setTextColor(80, 100, 90);
+      doc.text("Bidirectional ROM Score", 153, 58);
 
-      doc.setFontSize(12.5);
+      // 4 Summary Cards
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 67, 43, 19, 2, 2, 'FD');
+      doc.roundedRect(60, 67, 43, 19, 2, 2, 'FD');
+      doc.roundedRect(106, 67, 40, 19, 2, 2, 'FD');
+      doc.roundedRect(149, 67, 47, 19, 2, 2, 'FD');
+
+      doc.setFontSize(7);
+      doc.setTextColor(100, 116, 139);
+      doc.text("PEAK FLEXION (+)", 17, 73);
+      doc.text("PEAK EXTENSION (-)", 63, 73);
+      doc.text("ACTIVE REPS", 109, 73);
+      doc.text("TAM GRADE", 152, 73);
+
+      doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(6, 182, 212);
-      doc.text(`${peakFlexion.innerText}`, 18, 83);
+      doc.text(`${peakFlexion.innerText}`, 17, 81);
+
+      doc.setTextColor(168, 85, 247);
+      doc.text(`${peakExtension.innerText}`, 63, 81);
 
       doc.setTextColor(245, 158, 11);
-      doc.text(`${repCount.innerText} Reps`, 80, 83);
+      doc.text(`${repCount.innerText}`, 109, 81);
 
-      const scoreNum = parseInt(recoveryScore.innerText) || 0;
-      const grade = scoreNum >= 75 ? "Functional Mobility" : scoreNum >= 45 ? "Moderate Recovery" : "Needs Therapy";
+      const tamBadgeText = document.getElementById('tamGradeBadge')?.innerText || 'N/A';
       doc.setTextColor(16, 185, 129);
-      doc.setFontSize(9.5);
-      doc.text(grade, 142, 83);
+      doc.setFontSize(10);
+      doc.text(tamBadgeText, 152, 81);
 
       const tableData = FINGERS.map(f => {
         const mcp = document.getElementById(`${f.name}-mcp`)?.innerText || "0°";
         const pip = document.getElementById(`${f.name}-pip`)?.innerText || "0°";
         const dip = f.dip ? (document.getElementById(`${f.name}-dip`)?.innerText || "0°") : "N/A";
-        const pipVal = parseInt(pip) || 0;
-        let interp = pipVal >= 60 ? "Functional Flexion (Normal)" : pipVal >= 25 ? "Partial Movement" : "Resting Extension";
+        const pFlex = peakFlexByFinger[f.name] || 0;
+        const pExt = peakExtByFinger[f.name] || 0;
+        const { text } = getFingerClinicalAssessment(pFlex, pExt);
 
-        return [f.name, mcp, pip, dip, interp];
+        return [f.name, mcp, pip, dip, `+${pFlex}°`, `-${pExt}°`, text];
       });
 
       doc.autoTable({
-        startY: 96,
-        head: [['Finger', 'MCP Joint (Red)', 'PIP Joint (Green)', 'DIP Joint (Blue)', 'Clinical Assessment']],
+        startY: 93,
+        head: [['Finger', 'MCP', 'PIP', 'DIP', 'Peak Flex (+)', 'Peak Ext (-)', 'Clinical Assessment']],
         body: tableData,
         theme: 'striped',
-        headStyles: { fillColor: [16, 19, 29], textColor: [255, 255, 255], fontSize: 8.5, fontStyle: 'bold' },
-        bodyStyles: { fontSize: 8.5, textColor: [30, 41, 59] },
-        styles: { cellPadding: 3.8, font: 'helvetica' }
+        headStyles: { fillColor: [16, 19, 29], textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' },
+        bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+        styles: { cellPadding: 3.2, font: 'helvetica' }
       });
 
       const finalY = doc.lastAutoTable.finalY + 10;
@@ -2079,9 +2334,9 @@
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(71, 85, 105);
       const notes = [
-        "• Measurement acquired under the ISOM Neutral Zero Method (0° indicates straight resting extension, 90° indicates full functional flexion).",
-        "• One-Euro Adaptive Filter applied to ensure rock-solid stability and zero micro-tremor noise.",
-        "• Dual-Camera Orthogonal Setup eliminates occlusion of middle/ring/pinky fingers."
+        "• Bidirectional Neutral Zero Calibration: + angles represent Flexion (inward curl); - angles represent Extension (opening/stretch past 0°).",
+        "• One-Euro Adaptive Filter applied to suppress hand tremor micro-jitters while preserving rapid voluntary motion.",
+        "• Dual-Camera Orthogonal Tracking (Top + Lateral views) ensures continuous joint capture across full flexion-extension cycles."
       ];
       let lineY = finalY + 5;
       notes.forEach(note => {
@@ -2099,7 +2354,7 @@
       doc.text("Attending Physiotherapist Signature", 14, lineY + 5);
       doc.text("Clinic / Hospital Stamp", 130, lineY + 5);
 
-      doc.save(`NeuroRehab_Clinical_Report_${Date.now()}.pdf`);
+      doc.save(`NeuroRehab_Bidirectional_Report_${Date.now()}.pdf`);
     });
 
     // Initialize immediately (script is at end of body, DOM is ready)
@@ -2114,4 +2369,5 @@
 
   </script>
 </body>
+
 </html>
